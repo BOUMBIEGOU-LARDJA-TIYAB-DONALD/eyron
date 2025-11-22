@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - Catalogue</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+        .product-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            text-align: center;
+            transition: box-shadow .2s;
+        }
+        .product-card:hover { box-shadow:0 4px 25px #ddd; }
+        .product-card img { max-width: 180px; margin-bottom: 8px; border-radius: 6px; }
+        .product-card h3 { color:#1a1a1a; margin-bottom: 5px; }
+        .product-card .desc { color:#666; font-size: 15px; margin-bottom: 8px; }
+        .product-card .stock { color: #0a7a1e; font-size: 14px; margin-bottom: 8px;}
+        .product-card .stock.soldout { color:#d4534a; }
+        .product-card .price { color:#d4a574; font-size:18px; font-weight:bold; margin-bottom:6px;}
+        .product-card .actions { margin-top: 10px;}
+        .product-card .btn-details, .product-card .btn-panier {
+            display:inline-block; margin: 5px 2px; padding:8px 12px; background:#d4a574; color:#1a1a1a;
+            border:none; border-radius:5px; font-weight:600; cursor:pointer; text-decoration:none;
+        }
+        .product-card .btn-details:hover { background:#c9935e; }
+        .product-card .btn-panier:hover { background: #2ecc71; color:#fff;}
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">🛒 ERYON</a>
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/product" style="color:#d4a574">Catalogue</a>
+            <a href="/cart">Panier</a>
+            <a href="/login" id="loginLink">Connexion</a>
+        </nav>
+    </header>
+    <main style="max-width:1250px;margin:30px auto;">
+        <h1 style="color:#1a1a1a;text-align:center;">Découvrir nos produits</h1>
+        <div id="products-grid" class="products-grid">
+            <!-- Rempli par JS -->
+        </div>
+    </main>
+    <footer style="text-align:center;color:#666;padding:20px;">&copy; 2025 ERYON</footer>
+    <script>
+        async function loadProducts() {
+            const grid = document.getElementById('products-grid');
+            try {
+                const response = await fetch('/data/products');
+                const products = await response.json();
+                displayProductsGrid(products);
+            } catch (e) {
+                grid.innerHTML = "<p>Erreur de chargement : " + e + "</p>";
+            }
+        }
+
+        function displayProductsGrid(products) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = "";
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "product-card";
+                card.innerHTML = `
+                    <img src="${p.image||'https://via.placeholder.com/200x200?text=Produit'}" alt="${p.name}">
+                    <h3>${p.name}</h3>
+                    <div class="desc">${p.description||""}</div>
+                    <div class="stock ${p.stock<1?'soldout':''}">
+                        ${p.stock>0 ? "Stock disponible : <b>"+p.stock+"</b>" : "<b>Rupture de stock</b>"}
+                    </div>
+                    <div class="price">${p.price}€</div>
+                    <div class="actions">
+                        <a href="/product-detail?id=${p.id}" class="btn-details">Voir détails</a>
+                        <button class="btn-panier" ${p.stock<1?'disabled':''} onclick="addToCart(${p.id})">
+                          Ajouter au panier
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        // Fonction pour ajouter un produit au panier (localStorage)
+        async function addToCart(productId) {
+            // Récupère l'objet produit depuis l'API
+            try {
+                const response = await fetch('/data/product/'+productId);
+                if (!response.ok) return alert('Produit introuvable');
+                const prod = await response.json();
+                if (prod.stock<=0) return alert('Rupture de stock.');
+                // Charger panier depuis localstorage
+                let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                let row = cart.find(p=>p.id==prod.id);
+                if(row) {
+                    if(row.quantity < prod.stock) row.quantity++;
+                    else return alert('Stock maximum atteint.');
+                } else {
+                    row = {...prod, quantity:1};
+                    cart.push(row);
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                alert('Produit ajouté au panier !');
+            } catch(e) {
+                alert('Erreur ajout panier : '+e);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

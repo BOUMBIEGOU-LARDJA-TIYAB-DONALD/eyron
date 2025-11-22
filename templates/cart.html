@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panier - ERYON</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cart-container { max-width: 900px; margin: 40px auto; padding: 0 20px; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px #eee;}
+    .cart-items { margin-top: 20px;}
+    .cart-item { display: flex; align-items: center; padding: 18px 0; border-bottom: 1px solid #eee; gap: 20px;}
+    .cart-item img { width:70px; height:70px; border-radius:7px; object-fit:cover;}
+    .cart-item b { flex:1 }
+    .cart-item .quantity { width:55px; text-align:center; }
+    .cart-item .btn-remove { background:#d4534a;color:#fff;padding:8px 15px;border:none;border-radius:6px;font-weight:600;cursor:pointer;}
+    .cart-summary { margin:22px 0; font-size:18px; color:#1a1a1a; font-weight:600;}
+    .btn-validate { background: #2ecc71; color: #fff; padding: 14px 22px; border: none; border-radius: 7px; font-weight: 700; font-size: 16px; margin-top: 14px; cursor: pointer; }
+    #empty-message { color:#888;font-size:16px;margin-top:22px;text-align:center;}
+  </style>
+</head>
+<body>
+  <!-- Loader + Header ici, si besoin -->
+
+  <header class="header">
+    <div class="container">
+      <div class="nav-wrapper">
+        <a href="/" class="logo">🛒 ERYON</a>
+        <nav class="nav">
+          <a href="/" class="nav-link">Accueil</a>
+          <a href="/product" class="nav-link">Catalogue</a>
+          <a href="/cart" class="nav-link">Panier</a>
+          <a href="/admin" class="nav-link admin-only" id="adminLink" style="display:none;">Admin</a>
+          <a href="/login" class="nav-link" id="loginLink">Connexion</a>
+          <a href="#" class="nav-link" id="logoutLink" style="display:none;" onclick="logout()">Déconnexion</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="cart-container">
+      <h1 class="section-title">Votre Panier</h1>
+      <div class="cart-items" id="cart-items"></div>
+      <div id="cart-summary" class="cart-summary"></div>
+      <div style="text-align:center;">
+        <button id="validate-cart" class="btn-validate">Valider mon panier</button>
+      </div>
+      <div id="empty-message"></div>
+    </div>
+  </main>
+
+  <!-- Footer ici, si besoin -->
+
+  <footer>
+    <div class="footer-bottom">
+      <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script>
+    function displayCartProducts(cart) {
+      const itemsDiv = document.getElementById('cart-items');
+      const summaryDiv = document.getElementById('cart-summary');
+      const emptyMsg = document.getElementById('empty-message');
+      itemsDiv.innerHTML = '';
+      summaryDiv.innerHTML = '';
+      emptyMsg.innerHTML = '';
+      if (!cart || cart.length === 0) {
+        emptyMsg.innerHTML = "Votre panier est vide.";
+        document.getElementById('validate-cart').style.display = 'none';
+        return;
+      }
+      let total = 0;
+      cart.forEach(prod => {
+        const line = document.createElement('div');
+        line.className = "cart-item";
+        total += prod.price * prod.quantity;
+        line.innerHTML = `
+          <img src="${prod.image||'https://via.placeholder.com/80x80?text=?'}" alt="${prod.name}">
+          <b>${prod.name}</b>
+          <span class="quantity">×${prod.quantity}</span>
+          <span>${prod.price} €</span>
+          <span>= <b>${(prod.price*prod.quantity).toFixed(2)}€</b></span>
+          <button class="btn-remove" onclick="removeFromCart(${prod.id})">Retirer</button>
+        `;
+        itemsDiv.appendChild(line);
+      });
+      summaryDiv.innerHTML = `Total panier : <span style="color:#2ecc71;">${total.toFixed(2)} €</span>`;
+      document.getElementById('validate-cart').style.display = '';
+    }
+
+    function loadCartProducts() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      displayCartProducts(cart);
+    }
+    function removeFromCart(id) {
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      cart = cart.filter(p => p.id != id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCartProducts();
+    }
+    document.getElementById('validate-cart').onclick = function() {
+      window.location.href = "/checkout";
+    }
+    document.addEventListener('DOMContentLoaded', loadCartProducts);
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - Page non trouvée</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <header class="header">
+    <div class="container">
+        <div class="nav-wrapper">
+            <a href="/" class="logo">🛒 ERYON</a>
+            <nav class="nav">
+                <a href="/" class="nav-link">Accueil</a>
+                <a href="/product" class="nav-link">Catalogue</a>
+                <a href="/cart" class="nav-link">Panier</a>
+                <a href="/admin" class="nav-link admin-only" id="adminLink" style="display:none;">Admin</a>
+                <a href="/login" class="nav-link" id="loginLink">Connexion</a>
+                <a href="#" class="nav-link" id="logoutLink" style="display:none;" onclick="logout()">Déconnexion</a>
+            </nav>
+        </div>
+    </div>
+</header>
+    <main class="main-content" style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+        <div class="container" style="text-align: center;">
+            <h1 style="font-size: 4rem; color: var(--secondary-color);">404</h1>
+            <h2>Page non trouvée</h2>
+            <p>Désolé, la page que vous recherchez n'existe pas.</p>
+            <a href="/" class="btn btn-primary" style="display: inline-block; margin-top: 20px;">Retour à l'accueil</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+    </footer>
+
+    <script src="/app.js"></script>
+</body>
+</html>

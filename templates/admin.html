@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-wrapper { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .admin-section { background: white; padding: 30px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .admin-section h2 { color: #1a1a1a; border-bottom: 2px solid #d4a574; padding-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .btn { background: #d4a574; color: #1a1a1a; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .btn:hover { background: #c9935e; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f5f5f5; font-weight: 600; }
+        .btn-small { padding: 5px 10px; font-size: 12px; margin: 2px; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header style="background: #1a1a1a; color: white; padding: 15px 0; text-align: center;">
+        <a href="/" style="color: white; text-decoration: none; font-size: 24px; font-weight: bold;">🛒 ERYON Admin</a>
+    </header>
+
+    <div class="admin-wrapper">
+        <h1 style="color: #1a1a1a;">Dashboard Admin</h1>
+
+        <!-- Section Ajouter Produit -->
+        <div class="admin-section">
+            <h2>➕ Ajouter un nouveau produit</h2>
+            <form id="addProductForm" method="POST" action="/admin/product">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="name">Nom du produit</label>
+                        <input type="text" id="name" name="name" placeholder="Ex: Drone Pro" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Prix (€)</label>
+                        <input type="number" id="price" name="price" step="0.01" placeholder="99.99" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">Stock</label>
+                        <input type="number" id="stock" name="stock" placeholder="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">URL Image</label>
+                        <input type="url" id="image" name="image" placeholder="https://..." required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Description courte..." required></textarea>
+                </div>
+                <button type="submit" class="btn" id="addBtn">✓ Ajouter le produit</button>
+<button type="button" class="btn" style="background: #2ecc71; display:none;" onclick="document.getElementById('addProductForm').dispatchEvent(new Event('submit'));" id="editBtn">✅ Modifier le produit</button>
+<button type="button" style="margin-left:8px;" onclick="resetEditProduct()">Annuler</button>
+
+            </form>
+        </div>
+
+        <!-- Section Produits Existants -->
+        <div class="admin-section">
+            <h2>📦 Produits existants</h2>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody">
+                    <!-- Les produits seront ajoutés ici -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+let editMode = false;
+let editingId = null;
+
+// Charger les produits dans le tableau
+async function loadAdminProducts() {
+    try {
+        const response = await fetch('/data/products');
+        const products = await response.json();
+        const tbody = document.getElementById('productsBody');
+        tbody.innerHTML = '';
+        products.forEach(product => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${product.id}</td>
+                <td>${product.name}</td>
+                <td>${product.price}€</td>
+                <td>${product.stock}</td>
+                <td>
+                    <button class="btn btn-small" onclick="startEditProduct('${product.id}')">Modifier</button>
+                    <button class="btn btn-small" style="background: #d4534a;" onclick="deleteProduct('${product.id}')">Supprimer</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Erreur:', error);
+    }
+}
+
+// Commencer la modification : préremplir champs, changer bouton
+window.startEditProduct = async function(id) {
+    try {
+        const res = await fetch('/data/product/' + id);
+        const prod = await res.json();
+        const form = document.getElementById('addProductForm');
+        form.name.value = prod.name;
+        form.price.value = prod.price;
+        form.stock.value = prod.stock;
+        form.image.value = prod.image;
+        form.description.value = prod.description;
+        editMode = true;
+        editingId = id;
+        document.getElementById('addBtn').style.display = "none";
+        document.getElementById('editBtn').style.display = "";
+    } catch (e) {
+        alert('Erreur de chargement pour modification');
+    }
+}
+
+// Remettre le formulaire à zéro
+function resetEditProduct() {
+    const form = document.getElementById('addProductForm');
+    form.reset();
+    editMode = false;
+    editingId = null;
+    document.getElementById('addBtn').style.display = "";
+    document.getElementById('editBtn').style.display = "none";
+}
+
+// Ajouter/Créer un produit
+document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const data = {
+        name: form.name.value,
+        price: form.price.value,
+        stock: form.stock.value,
+        image: form.image.value,
+        description: form.description.value
+    };
+    if (editMode && editingId) {
+        // ---- UPDATE ----
+        try {
+            const response = await fetch('/admin/product/' + editingId, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if (response.ok) {
+                alert('Produit modifié !');
+                resetEditProduct();
+                loadAdminProducts();
+            } else {
+                alert('Erreur:' + await response.text());
+            }
+        } catch (e) {
+            alert('Erreur: ' + e.message);
+        }
+    } else {
+        // ---- AJOUTER ----
+        try {
+            const response = await fetch('/admin/product', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if (response.ok) {
+                alert('Produit ajouté!');
+                form.reset();
+                loadAdminProducts();
+            } else {
+                alert('Erreur: ' + await response.text());
+            }
+        } catch (error) {
+            alert('Erreur: ' + error.message);
+        }
+    }
+});
+
+// Supprimer un produit
+window.deleteProduct = function(id) {
+    if (confirm('Êtes-vous sûr?')) {
+        fetch(`/admin/product/${id}`, { method: 'DELETE' })
+            .then(() => { alert('Produit supprimé'); loadAdminProducts(); })
+            .catch(err => alert('Erreur: ' + err));
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadAdminProducts();
+    resetEditProduct();
+});
+</script>
+
+</body>
+</html>

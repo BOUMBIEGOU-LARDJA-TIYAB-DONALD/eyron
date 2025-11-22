@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - Vérifier votre compte</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 26, 26, 0.9); display: flex; justify-content: center; align-items: center; z-index: 9999; animation: fadeOut 0.8s ease-out 2s forwards; }
+        .loader-spinner { width: 60px; height: 60px; border: 4px solid rgba(212, 165, 116, 0.2); border-top-color: #d4a574; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes fadeOut { to { opacity: 0; display: none; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .auth-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .auth-form-wrapper { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; width: 100%; }
+        .auth-form-wrapper h1 { color: #1a1a1a; margin-bottom: 10px; text-align: center; }
+        .form-subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .form-group input:focus { outline: none; border-color: #d4a574; box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.1); }
+        .btn { width: 100%; padding: 12px; background: #d4a574; color: #1a1a1a; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background: #c9935e; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; min-height: 100vh;">
+        <header style="background: #1a1a1a; color: white; padding: 15px 0; text-align: center;">
+            <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <a href="/" style="color: white; text-decoration: none; font-size: 24px; font-weight: bold;">🛒 ERYON</a>
+            </div>
+        </header>
+
+        <main class="auth-page" style="flex: 1;">
+            <div class="auth-form-wrapper">
+                <h1>✉️ Vérifier votre compte</h1>
+                <p class="form-subtitle">Un code a été envoyé à votre email</p>
+
+                <form id="verifyForm" method="POST" action="/verifycode">
+                    <div class="form-group">
+                        <label for="mail">Email</label>
+                        <input 
+                            type="email" 
+                            id="mail" 
+                            name="mail" 
+                            placeholder="votre@email.com" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Code de vérification</label>
+                        <input 
+                            type="text" 
+                            id="code" 
+                            name="code" 
+                            placeholder="000000" 
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn">Vérifier mon compte</button>
+                </form>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+        </footer>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+        }, 2000);
+
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const mail = document.getElementById('mail').value;
+            const code = document.getElementById('code').value;
+
+            if (!mail || !code || code.length !== 6) {
+                alert('Veuillez entrer un code valide (6 chiffres)');
+                return;
+            }
+
+            try {
+                const response = await fetch('/verifycode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ mail, code })
+                });
+
+                if (response.ok) {
+                    alert('Compte vérifié avec succès!');
+                    window.location.href = '/login';
+                } else {
+                    const error = await response.text();
+                    alert('Erreur: ' + error);
+                }
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+                console.error('Erreur:', error);
+            }
+        });
+    </script>
+</body>
+</html>

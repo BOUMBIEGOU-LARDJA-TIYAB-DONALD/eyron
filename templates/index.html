@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERYON - Votre Boutique en Ligne</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  
+  <div class="loader">
+    <div class="loader-spinner"></div>
+  </div>
+
+  
+  <header class="header">
+    <div class="container">
+        <div class="nav-wrapper">
+            <a href="/" class="logo">🛒 ERYON</a>
+            <nav class="nav">
+                <a href="/" class="nav-link">Accueil</a>
+                <a href="/product" class="nav-link">Catalogue</a>
+                <a href="/cart" class="nav-link">Panier</a>
+                <a href="/admin" class="nav-link admin-only" id="adminLink" style="display:none;">Admin</a>
+                <a href="/login" class="nav-link" id="loginLink">Connexion</a>
+                <a href="#" class="nav-link" id="logoutLink" style="display:none;" onclick="logout()">Déconnexion</a>
+            </nav>
+        </div>
+    </div>
+</header>
+ 
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Bienvenue chez ERYON</h1>
+      <p>Découvrez nos produits de qualité à des prix incroyables</p>
+      <a href="catalogue.html" class="btn btn-primary">Voir le Catalogue</a>
+    </div>
+  </section>
+
+ 
+  <section class="products-container">
+    <h2 class="section-title">Produits en Vedette</h2>
+    <div class="products-grid" id="products-grid"></div>
+  </section>
+
+  
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>À Propos</h3>
+        <p>ERYON est votre destination pour les meilleurs produits en ligne avec livraison rapide et service client exceptionnelle.</p>
+        <div class="social-links">
+          <a href="#" title="Facebook">f</a>
+          <a href="#" title="Twitter">𝕏</a>
+          <a href="#" title="Instagram">📷</a>
+          <a href="#" title="Whatsapp"></a>
+        </div>
+      </div>
+      <div class="footer-section">
+        <h3>Liens Utiles</h3>
+        <a href="/">Accueil</a>
+        <a href="/product">Catalogue</a>
+        <a href="/cart">Panier</a>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p>Email: eyronofficial2@gmail.com</p>
+        <p>Téléphone 1: +228 71 98 99 49 </p>
+        <p>Téléphone 2: +228 70 88 79 14</p>
+        <p>Téléphone 3: +228 98 41 17 91</p>
+       
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+   
+    document.addEventListener('DOMContentLoaded', () => {
+      const featured = products.slice(0, 6);
+      displayProducts(featured);
+    });
+  </script>
+</body>
+</html>

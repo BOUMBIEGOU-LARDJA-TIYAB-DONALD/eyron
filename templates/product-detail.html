@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - Détail produit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .prod-detail-main {
+            max-width: 800px;
+            margin: 45px auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px #eee;
+            padding: 32px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .prod-image {
+            flex: 1 1 220px;
+            min-width: 220px;
+            display:flex;align-items:center;justify-content:center;
+            margin-right:18px;
+        }
+        .prod-image img {
+            width: 99%;
+            max-width: 250px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px #eee;
+        }
+        .prod-info { flex:2 1 350px; min-width: 250px; }
+        .prod-info h1 { color:#1a1a1a;margin-bottom:7px; }
+        .prod-info .desc { color:#555;margin-bottom:16px;font-size:16px;}
+        .prod-info .prix { color:#d4a574;font-size:28px;font-weight:700;margin-bottom:8px;}
+        .prod-info .stock { color:#107a2a;font-size:16px;font-weight:600;margin-bottom:6px;}
+        .prod-info .stock.soldout { color:#d4534a;}
+        .prod-info .details { margin-bottom:15px;color:#444;font-size:14px; }
+        .prod-info .btn { background:#d4a574;color:#1a1a1a;padding:10px 20px;border:none;border-radius:6px;
+            font-weight:600;font-size:16px;cursor:pointer;margin-top:12px;margin-right:10px;}
+        .prod-info .btn:hover { background:#2ecc71;color:#fff; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">🛒 ERYON</a>
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/product">Catalogue</a>
+            <a href="/cart">Panier</a>
+            <a href="/login" id="loginLink">Connexion</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="prod-detail" class="prod-detail-main">
+            <!-- Produit détails JS ici -->
+            <div class="prod-image"><img src="https://via.placeholder.com/250x250?text=Chargement..." alt="Chargement"></div>
+            <div class="prod-info">
+                <h1 id="productName">Chargement...</h1>
+                <div class="desc" id="productDescription"></div>
+                <div class="details" id="productDetails"></div>
+                <div class="prix" id="productPrice"></div>
+                <div class="stock" id="productStock"></div>
+                <button id="addToCartBtn" class="btn" style="display:none;">Ajouter au panier</button>
+                <span id="panierMsg" style="color:#080;"></span>
+            </div>
+        </div>
+    </main>
+
+    <footer style="text-align:center;color:#666;padding:20px;margin-top:30px;">&copy; 2025 ERYON</footer>
+    <script>
+        // --- load detail produit
+        async function loadProductDetail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            const prodDiv = document.getElementById('prod-detail');
+            try {
+                const response = await fetch('/data/product/' + productId);
+                if(!response.ok) throw "Produit non trouvé";
+                const p = await response.json();
+                document.querySelector('.prod-image img').src = p.image || "https://via.placeholder.com/250x250?text=Produit";
+                document.getElementById('productName').textContent = p.name;
+                document.getElementById('productDescription').textContent = p.description || "";
+                document.getElementById('productDetails').textContent = p.details || "";
+                document.getElementById('productPrice').textContent = p.price + " €";
+                const stockDiv = document.getElementById('productStock');
+                if (p.stock > 0) {
+                    stockDiv.textContent = "Stock disponible : " + p.stock;
+                    stockDiv.className = "stock";
+                    document.getElementById('addToCartBtn').style.display = "";
+                    document.getElementById('addToCartBtn').onclick = ()=>addToCartDetailed(p);
+                } else {
+                    stockDiv.textContent = "Rupture de stock";
+                    stockDiv.className = "stock soldout";
+                    document.getElementById('addToCartBtn').style.display = "none";
+                }
+            } catch(e){
+                prodDiv.innerHTML = "<h2 style='color:#d4534a;'>Produit introuvable</h2>";
+            }
+        }
+
+        function addToCartDetailed(prod){
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            let row = cart.find(p=>p.id==prod.id);
+            if(row){
+                if(row.quantity < prod.stock) row.quantity++;
+                else return alert('Stock maximum atteint');
+            } else {
+                row = {...prod, quantity:1};
+                cart.push(row);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            document.getElementById('panierMsg').textContent = 'Produit ajouté au panier !';
+            setTimeout(()=>document.getElementById('panierMsg').textContent='', 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded',loadProductDetail);
+    </script>
+</body>
+</html>

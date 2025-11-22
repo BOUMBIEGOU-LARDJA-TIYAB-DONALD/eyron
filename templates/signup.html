@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERYON - S'inscrire</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 26, 26, 0.9); display: flex; justify-content: center; align-items: center; z-index: 9999; animation: fadeOut 0.8s ease-out 2s forwards; }
+        .loader-spinner { width: 60px; height: 60px; border: 4px solid rgba(212, 165, 116, 0.2); border-top-color: #d4a574; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes fadeOut { to { opacity: 0; display: none; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .auth-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .auth-form-wrapper { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; width: 100%; }
+        .auth-form-wrapper h1 { color: #1a1a1a; margin-bottom: 10px; text-align: center; }
+        .form-subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .form-group input:focus { outline: none; border-color: #d4a574; box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.1); }
+        .btn { width: 100%; padding: 12px; background: #d4a574; color: #1a1a1a; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background: #c9935e; }
+        .auth-links { margin-top: 20px; text-align: center; }
+        .auth-links p { margin: 8px 0; font-size: 14px; }
+        .auth-links a { color: #d4a574; text-decoration: none; }
+        .auth-links a:hover { text-decoration: underline; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .error-msg { color: #d4534a; font-size: 12px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; min-height: 100vh;">
+        <header style="background: #1a1a1a; color: white; padding: 15px 0; text-align: center;">
+            <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <a href="/" style="color: white; text-decoration: none; font-size: 24px; font-weight: bold;">🛒 ERYON</a>
+            </div>
+        </header>
+
+        <main class="auth-page" style="flex: 1;">
+            <div class="auth-form-wrapper">
+                <h1>Créer votre compte</h1>
+                <p class="form-subtitle">Rejoignez-nous</p>
+
+                <form id="signupForm" method="POST" action="/register/user">
+                    <div class="form-group">
+                        <label for="name">Nom complet</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            placeholder="John Doe" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mail">Email</label>
+                        <input 
+                            type="email" 
+                            id="mail" 
+                            name="mail" 
+                            placeholder="votre@email.com" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="••••••••" 
+                            required
+                            minlength="6"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="conf">Confirmer mot de passe</label>
+                        <input 
+                            type="password" 
+                            id="conf" 
+                            name="conf" 
+                            placeholder="••••••••" 
+                            required
+                            minlength="6"
+                        >
+                        <div id="confError" class="error-msg"></div>
+                    </div>
+
+                    <button type="submit" class="btn">S'inscrire</button>
+                </form>
+
+                <div class="auth-links">
+                    <p>Vous avez déjà un compte ? <a href="/login">Se connecter</a></p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 ERYON. Tous droits réservés.</p>
+        </footer>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+        }, 2000);
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const mail = document.getElementById('mail').value;
+            const password = document.getElementById('password').value;
+            const conf = document.getElementById('conf').value;
+
+            // Validation
+            if (!name || !mail || !password || !conf) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+
+            if (password !== conf) {
+                document.getElementById('confError').textContent = 'Les mots de passe ne correspondent pas';
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Le mot de passe doit contenir au moins 6 caractères');
+                return;
+            }
+
+            try {
+                const response = await fetch('/register/user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ name, mail, password, conf })
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else if (response.ok) {
+                    alert('Inscription réussie! Veuillez vérifier votre email.');
+                    window.location.href = '/verify';
+                } else {
+                    const error = await response.text();
+                    alert('Erreur: ' + error);
+                }
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+                console.error('Erreur:', error);
+            }
+        });
+    </script>
+</body>
+</html>
